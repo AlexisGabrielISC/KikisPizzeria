@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#1c1917">
+    <title>Panel del local · Kiki's Pizza</title>
+    <link rel="icon" type="image/png" href="../img/Logos/favicon-kikis.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Permanent+Marker&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+    <!-- Acceso con PIN -->
+    <div id="gate" class="gate">
+        <form class="gate-box" id="gateForm" autocomplete="off">
+            <img src="../img/Logos/LogoKikisCoche.png" alt="Kiki's Pizza">
+            <h1>Panel del local</h1>
+            <p>Solo personal autorizado</p>
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN" autofocus>
+            <div class="pad" id="pinPad">
+                <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+                <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+                <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+                <button type="button" data-k="del">⌫</button><button type="button">0</button><button type="submit" data-k="ok">Entrar</button>
+            </div>
+            <p class="gate-msg" id="gateMsg" role="alert"></p>
+        </form>
+    </div>
+
+    <div id="app" class="app" hidden>
+        <header class="topbar">
+            <div class="tb-brand">
+                <img src="../img/Logos/LogoKikisCoche.png" alt="">
+                <div><b>Panel del local</b><small id="relojTxt"></small></div>
+            </div>
+
+            <nav class="tb-tabs" role="tablist">
+                <button type="button" class="tb-tab is-on" data-vista="cola">📋 Cola <kbd>Alt+1</kbd></button>
+                <button type="button" class="tb-tab" data-vista="registro">📊 Registro <kbd>Alt+2</kbd></button>
+            </nav>
+
+            <div class="tb-load" id="cargaTxt" title="Carga de trabajo actual"></div>
+
+            <div class="tb-actions">
+                <label class="tb-switch" title="Pausar o reanudar pedidos en línea (R)">
+                    <input type="checkbox" id="recibiendoChk">
+                    <span class="sw"></span>
+                    <span id="recibiendoTxt">Recibiendo</span>
+                </label>
+                <button type="button" class="tb-btn" id="sonidoBtn" title="Sonido (M)">🔔</button>
+                <button type="button" class="tb-btn" id="ajustesBtn" title="Ajustes (S)">⚙️</button>
+                <button type="button" class="tb-btn" id="ayudaBtn" title="Atajos (?)">⌨️</button>
+                <button type="button" class="tb-btn" id="bloquearBtn" title="Bloquear (Ctrl+L)">🔒</button>
+            </div>
+        </header>
+
+        <main>
+            <section id="vistaCola" class="cola">
+                <div class="col" data-col="nuevos">
+                    <h2><span class="col-dot dot-new"></span>Nuevos <span class="col-count" id="cntNuevos">0</span></h2>
+                    <div class="col-list" id="colNuevos"></div>
+                </div>
+                <div class="col" data-col="cocina">
+                    <h2><span class="col-dot dot-cook"></span>En cocina <span class="col-count" id="cntCocina">0</span></h2>
+                    <div class="col-list" id="colCocina"></div>
+                </div>
+                <div class="col" data-col="listos">
+                    <h2><span class="col-dot dot-ready"></span>Listos para entregar <span class="col-count" id="cntListos">0</span></h2>
+                    <div class="col-list" id="colListos"></div>
+                </div>
+            </section>
+
+            <section id="vistaRegistro" class="registro" hidden></section>
+        </main>
+
+        <footer class="hintbar" id="hintbar">
+            <span><kbd>↑</kbd><kbd>↓</kbd> elegir</span>
+            <span><kbd>←</kbd><kbd>→</kbd> columna</span>
+            <span><kbd>Enter</kbd> siguiente paso</span>
+            <span><kbd>1</kbd>–<kbd>6</kbd> aceptar con tiempo</span>
+            <span><kbd>X</kbd> rechazar</span>
+            <span><kbd>P</kbd> preparar</span>
+            <span><kbd>T</kbd> terminar + ticket</span>
+            <span><kbd>E</kbd> entregado</span>
+            <span><kbd>+</kbd><kbd>−</kbd> ±5 min</span>
+            <span><kbd>?</kbd> todos</span>
+        </footer>
+    </div>
+
+    <div class="dlg-layer" id="dlg" hidden>
+        <div class="dlg-backdrop" data-cerrar></div>
+        <div class="dlg-box" role="dialog" aria-modal="true"></div>
+    </div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/menu-data.js"></script>
+    <script src="../js/store.js"></script>
+    <script src="ticket.js"></script>
+    <script src="panel.js"></script>
+</body>
+</html>
