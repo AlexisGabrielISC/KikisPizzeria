@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+    <!-- hola w que haces aqui -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiki's Pizza | Horno de Leña - Moroleón, Gto.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Permanent+Marker&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/pedido.css">
+    <link rel="icon" type="image/png" href="img/Logos/favicon-kikis.png">
+    <meta name="theme-color" content="#d21f26">
+</head>
+<body>
+
+
+    <div id="pizzaLoader">
+        <div class="pizza" id="pizzaLoading"></div>
+    </div>
+
+    <div id="promoOverlay">
+    <div class="promo-box">
+        <a href="#"><button id="cerrarPromo" aria-label="Cerrar">✕</button></a>
+        
+        <video id="promoVideo" autoplay muted loop playsinline preload="auto">
+        <source src="img/videos/pizzaChicago.mp4" type="video/mp4">
+        </video>
+
+        <div class="promo-texto">
+        <h2>¡NUEVA RECETA! PIZZA ESTILO CHICAGO</h2>
+        <p>¡Ya está disponible!</p>
+        <a href="#chicago" class="btn-ver" onclick="cerrarPromo()">Ver producto</a>
+        </div>
+    </div>
+    </div>
+
+    <script>
+    
+    </script>
+    <header class="navbar">
+        <div class="container nav-container">
+            <div class="brand-group">
+                <a href="#" class="logo">
+                    <img src="img/Logos/LogoKikisCoche.png" alt="Kiki's Pizza">
+                    <!-- <img src="img/KiKiSlogo.png" alt="Kiki's Pizza"> -->
+                </a>
+                <span id="statusBadge" class="status-badge status-closed">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Cerrado</span>
+                </span>
+            </div>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+            <nav class="nav-links" id="navLinks">
+                <a href="#inicio">Inicio</a>
+                <a href="#menu">Menú</a>
+                <a href="#orden" data-abrir-pedido="carrito">ORDENAR</a>
+                <a href="#resenas">Reseñas</a>
+                <a href="#horarios">Horarios y Ubicación</a>
+                <a href="#nosotros">Conocenos</a>
+            </nav>
+        </div>
+    </header>
+
+    <section id="inicio" class="hero">
+        <div class="container hero-grid">
+        <div class="hero-content">
+            <div class="street-sign" aria-hidden="true">
+                <span class="sign sign-left">Italia</span>
+                <span class="sign sign-right">Moroleón</span>
+            </div>
+            <span class="badge">🔥 DE UN BUEN HORNO DE LEÑA</span>
+            <h1>Sabor artesanal <span class="accent">directo del horno</span> a tu mesa</h1>
+            <p>Disfruta nuestras pizzas a la leña, sandwiches italianos y antojitos en un ambiente único en Moroleón.</p>
+            <div class="hero-buttons">
+                <a href="#menu" class="btn btn-primary">Armar mi pedido</a>
+                <a href="tel:4454585767" class="btn btn-outline">📞 Llamar: 445 458 5767</a>
+            </div>
+        </div>
+        <figure class="hero-art">
+            <img class="hero-photo" src="img/KikisCombinadaPizza.jpeg" alt="Pizza Kiki's Combinada recién salida del horno">
+            <img class="hero-car" src="img/Logos/LogoKikisCoche.png" alt="" aria-hidden="true">
+            <span class="hero-sticker">¡Deliciosa!</span>
+        </figure>
+        </div>
+    </section>
+
+    <section id="menu" class="section">
+        <div class="container">
+            <h2 class="section-title">Nuestra Carta</h2>
+            <p class="section-subtitle">TODO PREPARADO AL MOMENTO EN NUESTRO HORNO DE LEÑA · TOCA UN PRODUCTO PARA PERSONALIZARLO</p>
+
+            <div class="menu-tabs">
+                <button class="tab-btn active" data-category="pizzas">🍕 Pizzas</button>
+                <button class="tab-btn" data-category="sandwiches">🥖 Sandwiches</button>
+                <button class="tab-btn" data-category="antojos">🍟 Antojos</button>
+                <button class="tab-btn" data-category="pastas">🍝 Pastas</button>
+                <button class="tab-btn" data-category="ensaladas">🥬 Ensaladas</button>
+            </div>
+
+            <div class="menu-content active" id="pizzas">
+                <div class="sizes-banner">
+                    <h3>Elige el tamaño de tu pizza</h3>
+                    <div class="sizes-grid" id="sizesGrid"></div>
+                </div>
+                <center><h3>Opciones de pizzas</h3></center><br>
+                <div class="grid-menu" data-render="pizzas"></div>
+            </div>
+
+            <div class="menu-content" id="sandwiches">
+                <p class="category-note">Sandwiches italianos horneados en casa en horno de leña.</p>
+                <div class="grid-menu" data-render="sandwiches"></div>
+            </div>
+
+            <div class="menu-content" id="antojos">
+                <p class="category-note">Especialidades horneadas y complementos crujientes</p>
+                <div class="grid-menu" data-render="antojos"></div>
+            </div>
+
+            <div class="menu-content" id="pastas">
+                <p class="category-note">Nuestras pastas con un gran sabor y variedad para recordarte que estás en un restaurante de comida italiana.</p>
+                <div class="grid-menu" data-render="pastas"></div>
+            </div>
+
+            <div class="menu-content" id="ensaladas">
+                <p class="category-note">Todas nuestras ensaladas están elaboradas con hortalizas de la mejor calidad.</p>
+                <div class="grid-menu" data-render="ensaladas"></div>
+            </div>
+            <p id="orden"></p>
+            <div class="cta-box">
+                <h3>¿Ya se te antojó? Haz tu pedido ahora</h3>
+                <p>Arma tu pedido aquí mismo: recógelo en tienda o te lo llevamos. Pagas en efectivo al recibir.</p>
+                <div class="cta-actions">
+                    <!-- <button id="btnWhatsApp" class="btn btn-whatsapp">💬 Pedir por WhatsApp</button> -->
+                    <a href="#orden" class="btn btn-primary" data-abrir-pedido="carrito"><strong>🛒 Ver mi pedido</strong></a>
+                    <a href="#orden" class="btn btn-outline" data-abrir-pedido="pedidos">🚗 Seguir mi pedido</a>
+                    <a href="tel:4454585767" class="btn btn-outline">📞 445 458 5767</a>
+                    <a href="#menu" class="btn btn-outline btn-small">↑ Volver al inicio de la carta ↑</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="resenas" class="section bg-reviews">
+        <div class="container">
+            <h2 class="section-title">Lo que dicen nuestros clientes</h2>
+            
+            <div class="google-rating-badge">
+                <div class="rating-score">4.4</div>
+                <div class="rating-details">
+                    <div class="stars">★★★★★</div>
+                    <p>Basado en <strong>+105 opiniones reales</strong> en Google Maps</p>
+                </div>
+            </div>
+
+            <div class="grid-reviews">
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer-avatar">LZ</div>
+                        <div>
+                            <h4>Luis Zamora</h4>
+                            <span class="review-stars">★★★★★</span>
+                        </div>
+                    </div>
+                    <p class="review-text">"Las mejores pizzas de Moroleón. Excelente comida, servicio y ambiente."</p>
+                    <span class="review-source">Opinión verificada en Google</span>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer-avatar">MA</div>
+                        <div>
+                            <h4>Marco Ayala Calderón</h4>
+                            <span class="review-stars">★★★★★</span>
+                        </div>
+                    </div>
+                    <p class="review-text">"Excelente lugar para pasarlo en familia mientras se degusta una muy buena pizza."</p>
+                    <span class="review-source">Opinión verificada en Google</span>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer-avatar">PG</div>
+                        <div>
+                            <h4>Pilar Gutiérrez</h4>
+                            <span class="review-stars">★★★★★</span>
+                        </div>
+                    </div>
+                    <p class="review-text">"Bonito lugar, limpieza, amabilidad y deliciosos alimentos. Muy recomendable."</p>
+                    <span class="review-source">Opinión verificada en Google</span>
+                </div>
+            </div>
+
+            <div class="reviews-cta">
+                <a href="https://maps.app.goo.gl/2pxG9FmsqHazRQCR9" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+                    ⭐ Ver todas las reseñas o dejarnos la tuya en Google
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="horarios" class="section bg-darker">
+        <div class="container grid-info">
+            <div class="info-card">
+                <h2>🕒 Horarios de Atención</h2>
+                <ul class="schedule-list">
+                    <li><span>Lunes:</span> <strong>1:30 PM – 10:00 PM</strong></li>
+                    <!-- <li class="closed"><span>Martes:</span> <strong>Cerrado</strong></li> -->
+                    <li><span>Martes:</span> <strong>1:30 PM – 10:00 PM</strong></li>
+                    <li><span>Miércoles:</span> <strong>1:30 PM – 10:00 PM</strong></li>
+                    <li><span>Jueves:</span> <strong>1:30 PM – 10:00 PM</strong></li>
+                    <li><span>Viernes:</span> <strong>1:30 PM – 10:00 PM</strong></li>
+                    <li><span>Sábado:</span> <strong>1:00 PM – 10:00 PM</strong></li>
+                    <li><span>Domingo:</span> <strong>1:00 PM – 10:00 PM</strong></li>
+                </ul>
+            </div>
+
+            <div class="info-card" id="ubicacion">
+                <h2>📍 Visítanos o Pide</h2>
+                <p class="address">
+                    <strong>Dirección:</strong><br>
+                    Calle Del Cartero 42, Col. Constituyentes,<br>
+                    38800 Moroleón, Guanajuato.
+                </p>
+                <p class="phone">
+                    <strong>Teléfono directo:</strong><br>
+                    <a href="tel:4454585767">445 458 5767</a>
+                </p>
+            </div>
+            
+        </div>
+        <center><iframe class="mapa" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14985.18854553349!2d-101.2073275298901!3d20.121647646771386!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x842cfafbf47c6f1d%3A0xaeb9e7f0befae872!2sKikis%20Pizza!5e0!3m2!1ses-419!2smx!4v1794878331908!5m2!1ses-419!2smx"  width="80%" height="450" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></center>
+    </section>
+
+
+    <section id="nosotros" class="section bg-plaza">
+        <div class="container grid-info">
+            <div class="info-card">
+                <center>
+                    <img class="imgCard" src="img/Logos/LogoKikisOG.png" alt="LogoKikisOG">
+                    <h2><strong>KIKIS PIZZERIA</strong></h2>
+                    <h3><strong>Horno de Leña | Moroleón, Guanajuato.</strong></h3>
+                    <br>
+                    <p>Desde <strong>2008</strong> llenando de sabor tu hogar y otorgando un espacio comodo y satisfactorio para disfrutar nuestros tan pero tan buenos platillos.</p>
+                    <br><h3>Visitanos pronto o llamanos para ordenar a domicilio.</h3>
+
+                    <a class="fb-link" href="https://www.facebook.com/profile.php?id=61595882806256" target="_blank" rel="noopener noreferrer">
+                        <img id="facebook-icon" src="img/Logos/facebook_icon_130940.png" alt="Facebook">
+                        <span>Síguenos en Facebook</span>
+                    </a>
+                </center>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© <span id="year"></span> <strong>Kiki's Pizza</strong> — Horno de Leña | Moroleón, Guanajuato.</p>
+        </div>
+        <a class="footer-link">Términos y Condiciones</a>
+        
+    </footer>
+    <script src="js/config.js"></script>
+    <script src="js/menu-data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/pedido.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
