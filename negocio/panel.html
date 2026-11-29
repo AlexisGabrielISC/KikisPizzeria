@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="no-referrer">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#1c1917">
     <title>Panel del local · Kiki's Pizza</title>
     <link rel="icon" type="image/png" href="../img/Logos/favicon-kikis.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Permanent+Marker&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
     <link rel="stylesheet" href="panel.css">
 </head>
 <body>
@@ -18,7 +19,7 @@
         <form class="gate-box" id="gateForm" autocomplete="off">
             <img src="../img/Logos/LogoKikisCoche.png" alt="Kiki's Pizza">
             <h1>Panel del local</h1>
-            <p>Solo personal autorizado</p>
+            <p>Demostración local: no usar datos reales</p>
             <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN" autofocus>
             <div class="pad" id="pinPad">
                 <button type="button">1</button><button type="button">2</button><button type="button">3</button>

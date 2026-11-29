@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnWhatsApp.addEventListener('click', () => {
             const telefono = '524454585767';
             const mensaje = encodeURIComponent("¡Hola Kiki's Pizza! Vi su menú en su página web y me gustaría hacer un pedido.");
-            window.open(`https://wa.me/${telefono}?text=${mensaje}`, '_blank');
+            window.open(`https://wa.me/${telefono}?text=${mensaje}`, '_blank', 'noopener,noreferrer');
         });
     }
 
@@ -76,6 +76,7 @@ function cerrarPromo() {
     overlay.style.display = 'none';
     document.body.style.overflow = '';
     }
+    document.getElementById('verPromo').addEventListener('click', cerrarPromo);
     document.getElementById('cerrarPromo').addEventListener('click', cerrarPromo);
     document.getElementById('promoOverlay').addEventListener('click', function(e) {
     if (e.target === this) cerrarPromo();

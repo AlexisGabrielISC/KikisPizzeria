@@ -2,12 +2,14 @@
 <html lang="es">
     <!-- hola w que haces aqui -->
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="no-referrer">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kiki's Pizza | Horno de Leña - Moroleón, Gto.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Permanent+Marker&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/pedido.css">
     <link rel="icon" type="image/png" href="img/Logos/favicon-kikis.png">
@@ -31,14 +33,12 @@
         <div class="promo-texto">
         <h2>¡NUEVA RECETA! PIZZA ESTILO CHICAGO</h2>
         <p>¡Ya está disponible!</p>
-        <a href="#chicago" class="btn-ver" onclick="cerrarPromo()">Ver producto</a>
+        <a href="#chicago" class="btn-ver" id="verPromo">Ver producto</a>
         </div>
     </div>
     </div>
 
-    <script>
     
-    </script>
     <header class="navbar">
         <div class="container nav-container">
             <div class="brand-group">
@@ -231,7 +231,12 @@
             </div>
             
         </div>
-        <center><iframe class="mapa" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14985.18854553349!2d-101.2073275298901!3d20.121647646771386!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x842cfafbf47c6f1d%3A0xaeb9e7f0befae872!2sKikis%20Pizza!5e0!3m2!1ses-419!2smx!4v1794878331908!5m2!1ses-419!2smx"  width="80%" height="450" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></center>
+        <section class="privacy-map" id="privacyMap" data-map-url="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14985.18854553349!2d-101.2073275298901!3d20.121647646771386!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x842cfafbf47c6f1d%3A0xaeb9e7f0befae872!2sKikis%20Pizza!5e0!3m2!1ses-419!2smx!4v1794878331908!5m2!1ses-419!2smx">
+            <p>El mapa es un servicio externo de Google. Al cargarlo, Google puede recibir tu IP y utilizar tecnologías de almacenamiento.</p>
+            <button type="button" class="btn btn-outline" id="loadMap">Cargar mapa de Google</button>
+            <button type="button" class="btn btn-outline" id="unloadMap" hidden>Retirar mapa</button>
+            <div id="mapContainer"></div>
+        </section>
     </section>
 
 
@@ -262,6 +267,14 @@
         <a class="footer-link">Términos y Condiciones</a>
         
     </footer>
+    <section class="privacy-map" aria-labelledby="privacyTitle">
+        <h2 id="privacyTitle">Privacidad y almacenamiento</h2>
+        <p>Esta versión no crea cookies propias. El mapa externo es opcional. La función de pedidos es una demostración local; no introduzcas datos personales reales.</p>
+        <p><a href="privacidad.html">Información de privacidad</a></p>
+        <button type="button" class="btn btn-outline" id="clearCustomerData">Borrar mis preferencias y carrito de este navegador</button>
+        <p id="privacyStatus" role="status"></p>
+    </section>
+    <script src="js/privacy.js"></script>
     <script src="js/config.js"></script>
     <script src="js/menu-data.js"></script>
     <script src="js/store.js"></script>

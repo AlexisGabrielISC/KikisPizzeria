@@ -27,16 +27,26 @@
         CARRITO: 'carrito'
     };
 
+    // Los datos de contacto, preferencias e historial del cliente no se conservan
+    // después de cerrar su pestaña. La cola compartida sigue siendo SOLO una demo.
+    const TEMPORALES = new Set([K.CLIENTE, K.DIRECCIONES, K.RECIENTES, K.MIS_PEDIDOS, K.CARRITO, 'ultimaEntrega']);
+    function almacenamiento(clave) { return TEMPORALES.has(clave) ? sessionStorage : localStorage; }
+    function demoLocal() { return ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && ['http:', 'https:'].includes(location.protocol); }
+    // No migrar datos personales antiguos automáticamente.
+    for (const clave of TEMPORALES) { try { localStorage.removeItem(PREFIJO + clave); } catch (_) {} }
+
     function leer(clave, def) {
+        if (!demoLocal() && !TEMPORALES.has(clave)) return def;
         try {
-            const v = localStorage.getItem(PREFIJO + clave);
+            const v = almacenamiento(clave).getItem(PREFIJO + clave);
             return v === null ? def : JSON.parse(v);
         } catch (e) { return def; }
     }
 
     function escribir(clave, valor) {
+        if (!demoLocal() && !TEMPORALES.has(clave)) return false;
         try {
-            localStorage.setItem(PREFIJO + clave, JSON.stringify(valor));
+            almacenamiento(clave).setItem(PREFIJO + clave, JSON.stringify(valor));
             return true;
         } catch (e) {
             console.error('No se pudo guardar', clave, e);
@@ -81,7 +91,7 @@
     }
 
     function uid() {
-        return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
     }
 
     /* ---------- Ajustes del panel ---------- */
@@ -103,6 +113,7 @@
     }
 
     function aceptandoPedidos() {
+        if (!demoLocal()) return { ok: false, motivo: 'demo' };
         const a = ajustes();
         if (!a.recibiendo) return { ok: false, motivo: 'pausa' };
         if (!CFG.modoPrueba && !abiertoPorHorario()) return { ok: false, motivo: 'horario' };
@@ -127,19 +138,20 @@
     }
 
     function crearPedido(datos) {
+        if (!aceptandoPedidos().ok) return null;
         const lista = pedidos();
         const ahora = Date.now();
         const nuevo = {
+            ...datos,
             id: uid(),
             folio: siguienteFolio(),
             fecha: fechaClave(ahora),
             creado: ahora,
             estado: 'pendiente',
-            historial: [{ estado: 'pendiente', ts: ahora }],
-            ...datos
+            historial: [{ estado: 'pendiente', ts: ahora }]
         };
         lista.push(nuevo);
-        escribir(K.PEDIDOS, lista);
+        if (!escribir(K.PEDIDOS, lista)) return null;
         return nuevo;
     }
 
@@ -169,9 +181,12 @@
             if (!e.key || e.key.startsWith(PREFIJO)) cb(e.key ? e.key.slice(PREFIJO.length) : null);
         });
         // Respaldo por si el evento no llega (p.ej. abrir con file://)
-        let ultimo = localStorage.getItem(PREFIJO + K.PEDIDOS) + '|' + localStorage.getItem(PREFIJO + K.AJUSTES);
+        function snapshot() {
+            try { return localStorage.getItem(PREFIJO + K.PEDIDOS) + '|' + localStorage.getItem(PREFIJO + K.AJUSTES); } catch (_) { return ''; }
+        }
+        let ultimo = snapshot();
         setInterval(() => {
-            const actual = localStorage.getItem(PREFIJO + K.PEDIDOS) + '|' + localStorage.getItem(PREFIJO + K.AJUSTES);
+            const actual = snapshot();
             if (actual !== ultimo) { ultimo = actual; cb(null); }
         }, 3000);
     }
@@ -233,7 +248,7 @@
     }
 
     window.KStore = {
-        K, leer, escribir,
+        K, leer, escribir, demoLocal,
         pedidos, pedido, crearPedido, actualizarPedido, guardarPedidos,
         ajustes, guardarAjustes, aceptandoPedidos, abiertoPorHorario,
         alCambiar, fechaClave, hora, fechaHora, dinero, uid, sha256, escapar

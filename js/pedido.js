@@ -177,13 +177,13 @@
                 const pr = precioTarjeta(p);
                 const tag = p.tagGold ? `<span class="tag-gold">${esc(p.tagGold)}</span>` : p.tag ? `<span class="tag">${esc(p.tag)}</span>` : '';
                 return `
-                <div class="card ${p.destacado ? 'highlight-card' : ''} card-pedible" ${p.id === 'chicago' ? 'id="chicago"' : ''} data-producto="${p.id}">
+                <div class="card ${p.destacado ? 'highlight-card' : ''} card-pedible" ${p.id === 'chicago' ? 'id="chicago"' : ''} data-producto="${esc(p.id)}">
                     <div class="card-header"><h3>${esc(p.nombre)}</h3>${tag || pr.pill}</div>
                     <p>${esc(p.desc)}</p>
                     ${pr.dual ? `<div class="dual-price">${pr.dual}</div>` : ''}
                     <div class="card-actions">
                         <span class="card-from">${p.tipo === 'pizza' || (p.opciones && !p.precio) ? 'desde ' : ''}<strong>${money(desdePrecio(p))}</strong></span>
-                        <button type="button" class="btn-add" data-add="${p.id}" aria-label="Agregar ${esc(p.nombre)}">＋ Agregar</button>
+                        <button type="button" class="btn-add" data-add="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)}">＋ Agregar</button>
                     </div>
                 </div>`;
             }).join('');
@@ -281,7 +281,7 @@
                         <legend>¿Mitad y mitad?</legend>
                         <select id="optMitad" class="k-input">
                             <option value="">Pizza completa de ${esc(prod.nombre)}</option>
-                            ${otras.map(p => `<option value="${p.id}" ${cfg.mitad === p.id ? 'selected' : ''}>Mitad ${esc(prod.nombre)} / mitad ${esc(p.nombre)}${p.recargo ? ` (+${money(p.recargo)})` : ''}</option>`).join('')}
+                            ${otras.map(p => `<option value="${esc(p.id)}" ${cfg.mitad === p.id ? 'selected' : ''}>Mitad ${esc(prod.nombre)} / mitad ${esc(p.nombre)}${p.recargo ? ` (+${money(p.recargo)})` : ''}</option>`).join('')}
                         </select>
                     </fieldset>`);
             }
@@ -347,7 +347,7 @@
             <footer class="sheet-foot">
                 <div class="stepper" aria-label="Cantidad">
                     <button type="button" data-cant="-1" aria-label="Menos">−</button>
-                    <span id="armadoCant">${armado.cantidad}</span>
+                    <span id="armadoCant">${esc(armado.cantidad)}</span>
                     <button type="button" data-cant="1" aria-label="Más">+</button>
                 </div>
                 <button type="button" class="btn btn-primary btn-grow" id="armadoOk">
@@ -461,6 +461,7 @@
 
     function bannerDisponibilidad() {
         const a = S.aceptandoPedidos();
+        if (a.motivo === 'demo') return '<div class="k-alert">Pedidos en línea aún no disponibles. Contacta al local por teléfono o WhatsApp.</div>';
         if (a.ok) return CFG.modoPrueba && !S.abiertoPorHorario()
             ? `<div class="k-alert k-alert-info">🧪 Modo prueba activo: se aceptan pedidos fuera de horario.</div>` : '';
         return a.motivo === 'pausa'
@@ -501,20 +502,20 @@
         return `${bannerDisponibilidad()}
             <ul class="cart-list">
                 ${carrito.map(l => `
-                    <li class="cart-line" data-key="${l.key}">
+                    <li class="cart-line" data-key="${esc(l.key)}">
                         <div class="cart-info">
                             <b>${esc(l.nombre)}</b>
                             ${l.resumen.length ? `<small>${l.resumen.map(esc).join('<br>')}</small>` : ''}
                             <div class="cart-tools">
-                                <button type="button" class="link-btn" data-editar="${l.key}">Editar</button>
-                                <button type="button" class="link-btn danger" data-quitar-linea="${l.key}">Quitar</button>
+                                <button type="button" class="link-btn" data-editar="${esc(l.key)}">Editar</button>
+                                <button type="button" class="link-btn danger" data-quitar-linea="${esc(l.key)}">Quitar</button>
                             </div>
                         </div>
                         <div class="cart-side">
                             <span class="cart-price">${money(l.unit * l.cantidad)}</span>
                             <div class="stepper stepper-sm">
                                 <button type="button" data-linea-cant="-1" aria-label="Menos">−</button>
-                                <span>${l.cantidad}</span>
+                                <span>${esc(l.cantidad)}</span>
                                 <button type="button" data-linea-cant="1" aria-label="Más">+</button>
                             </div>
                         </div>
@@ -529,6 +530,7 @@
     }
 
     function htmlCheckout() {
+        if (!S.demoLocal()) return `${bannerDisponibilidad()}<button type="button" class="link-btn" data-a-carrito>← Volver al carrito</button>`;
         const cli = S.leer(S.K.CLIENTE, { nombre: '', telefono: '' });
         const dirs = S.leer(S.K.DIRECCIONES, []);
         if (!checkout) {
@@ -585,17 +587,17 @@
                     </div>
                     <div class="gps-row">
                         <button type="button" class="btn btn-outline btn-small" data-gps>📍 Usar mi ubicación actual</button>
-                        <span class="gps-status">${c.gps ? `✓ Ubicación agregada <a href="https://maps.google.com/?q=${c.gps.lat},${c.gps.lng}" target="_blank" rel="noopener">ver</a>` : 'Opcional, ayuda al repartidor'}</span>
+                        <span class="gps-status">${c.gps ? `✓ Ubicación agregada <a href="https://maps.google.com/?q=${Number(c.gps.lat)},${Number(c.gps.lng)}" target="_blank" rel="noopener">ver</a>` : 'Opcional, ayuda al repartidor'}</span>
                     </div>
-                    <label class="check"><input type="checkbox" name="guardarDir" checked> Guardar esta dirección para mis próximos pedidos</label>
+                    <label class="check"><input type="checkbox" name="guardarDir"> Recordar esta dirección durante esta pestaña</label>
                     ` : ''}
                 </section>` : ''}
 
                 <section class="co-step">
                     <h4><span>${c.tipo === 'domicilio' ? 3 : 2}</span> Tus datos</h4>
                     <div class="field-grid">
-                        <label class="field"><span>Nombre *</span><input class="k-input" name="nombre" required autocomplete="name" value="${esc(cli.nombre)}" placeholder="¿A nombre de quién?"></label>
-                        <label class="field"><span>Teléfono *</span><input class="k-input" name="telefono" required type="tel" inputmode="numeric" autocomplete="tel" value="${esc(cli.telefono)}" placeholder="10 dígitos"></label>
+                        <label class="field"><span>Nombre *</span><input class="k-input" name="nombre" required autocomplete="name" maxlength="100" value="${esc(cli.nombre)}" placeholder="¿A nombre de quién?"></label>
+                        <label class="field"><span>Teléfono *</span><input class="k-input" name="telefono" required type="tel" inputmode="numeric" autocomplete="tel" maxlength="20" value="${esc(cli.telefono)}" placeholder="10 dígitos"></label>
                     </div>
                 </section>
 
@@ -689,7 +691,7 @@
         const errores = [];
         const nombre = f.nombre.value.trim();
         const telefono = f.telefono.value.replace(/\D/g, '');
-        if (nombre.length < 2) errores.push(f.nombre);
+        if (nombre.length < 2 || nombre.length > 100) errores.push(f.nombre);
         if (!validarTelefono(telefono)) errores.push(f.telefono);
 
         let direccion = null;
@@ -697,8 +699,8 @@
         if (checkout.tipo === 'domicilio') {
             if (checkout.dirSel === 'nueva') {
                 const calle = f.calle.value.trim(), colonia = f.colonia.value.trim();
-                if (!calle) errores.push(f.calle);
-                if (!colonia) errores.push(f.colonia);
+                if (!calle || calle.length > 160) errores.push(f.calle);
+                if (!colonia || colonia.length > 120) errores.push(f.colonia);
                 direccion = { calle, colonia, referencias: f.referencias.value.trim(), ...(checkout.gps || {}) };
             } else {
                 direccion = dirs[checkout.dirSel];
@@ -718,7 +720,8 @@
             return;
         }
 
-        // Guardar datos del cliente en SU navegador
+        if (checkout.tipo === 'domicilio' && !direccion) { toast('Selecciona una dirección válida', 'err'); return; }
+        // Guardar datos del cliente solo durante esta pestaña
         S.escribir(S.K.CLIENTE, { nombre, telefono });
         S.escribir('ultimaEntrega', checkout.tipo);
         if (checkout.tipo === 'domicilio' && checkout.dirSel === 'nueva' && f.guardarDir && f.guardarDir.checked) {
@@ -740,6 +743,8 @@
             pago: { metodo: 'efectivo', pagaCon: paga, cambio: Math.max(0, paga - total) },
             notas: f.notas.value.trim()
         });
+
+        if (!nuevo) { toast('No se pudo guardar el pedido local. Inténtalo de nuevo.', 'err'); return; }
 
         // Recientes (sin cantidad, sin repetir)
         const rec = S.leer(S.K.RECIENTES, []);
@@ -816,7 +821,7 @@
         ];
         const pr = progreso(p);
         return `
-            <div class="tracker ${p.estado === 'preparando' ? 'is-moving' : ''} ${p.estado === 'pendiente' ? 'is-waiting' : ''}" data-tracker="${p.id}">
+            <div class="tracker ${p.estado === 'preparando' ? 'is-moving' : ''} ${p.estado === 'pendiente' ? 'is-waiting' : ''}" data-tracker="${esc(p.id)}">
                 <div class="road">
                     <div class="road-fill" style="width:${pr}%"></div>
                     <img class="road-car" src="img/Logos/LogoKikisCoche.png" alt="" style="left:${pr}%">
@@ -841,24 +846,24 @@
         const activos = lista.filter(p => ACTIVOS.includes(p.estado));
         const pasados = lista.filter(p => !ACTIVOS.includes(p.estado)).slice(0, 5);
         const tarjeta = p => {
-            const e = ESTADOS[p.estado];
+            const e = Object.hasOwn(ESTADOS, p.estado) ? ESTADOS[p.estado] : { icono: "?", txt: "Estado desconocido" };
             return `
-            <article class="order-card estado-${p.estado}">
+            <article class="order-card estado-${esc(p.estado)}">
                 <header>
-                    <div><span class="folio">Pedido #${p.folio}</span><small>${S.fechaHora(p.creado)} · ${p.entrega.tipo === 'domicilio' ? '🛵 Domicilio' : '🏪 Recoger'}</small></div>
+                    <div><span class="folio">Pedido #${esc(p.folio)}</span><small>${S.fechaHora(p.creado)} · ${p.entrega.tipo === 'domicilio' ? '🛵 Domicilio' : '🏪 Recoger'}</small></div>
                     <span class="estado-pill">${e.icono} ${e.txt}</span>
                 </header>
                 ${['rechazada', 'cancelada'].includes(p.estado) ? '' : htmlTracker(p)}
                 <p class="order-msg">${esc(mensajeEstado(p))}</p>
-                <p class="order-eta" data-eta="${p.id}">${textoEta(p)}</p>
+                <p class="order-eta" data-eta="${esc(p.id)}">${textoEta(p)}</p>
                 <details>
                     <summary>${p.items.reduce((s, i) => s + i.cantidad, 0)} productos · <b>${money(p.total)}</b> en efectivo</summary>
-                    <ul class="mini-items">${p.items.map(i => `<li>${i.cantidad} × ${esc(i.nombre)}${i.resumen.length ? `<small>${i.resumen.map(esc).join(' · ')}</small>` : ''}</li>`).join('')}</ul>
+                    <ul class="mini-items">${p.items.map(i => `<li>${esc(i.cantidad)} × ${esc(i.nombre)}${i.resumen.length ? `<small>${i.resumen.map(esc).join(' · ')}</small>` : ''}</li>`).join('')}</ul>
                     ${p.pago.cambio ? `<p class="muted">Pagas con ${money(p.pago.pagaCon)} · cambio ${money(p.pago.cambio)}</p>` : ''}
                 </details>
                 <div class="order-actions">
-                    ${p.estado === 'pendiente' ? `<button type="button" class="link-btn danger" data-cancelar="${p.id}">Cancelar pedido</button>` : ''}
-                    ${!ACTIVOS.includes(p.estado) ? `<button type="button" class="link-btn" data-repetir="${p.id}">🔁 Volver a pedir</button>` : ''}
+                    ${p.estado === 'pendiente' ? `<button type="button" class="link-btn danger" data-cancelar="${esc(p.id)}">Cancelar pedido</button>` : ''}
+                    ${!ACTIVOS.includes(p.estado) ? `<button type="button" class="link-btn" data-repetir="${esc(p.id)}">🔁 Volver a pedir</button>` : ''}
                     <a class="link-btn" href="tel:${CFG.negocio.telefono.replace(/\s/g, '')}">📞 Llamar al local</a>
                 </div>
             </article>`;
@@ -882,7 +887,7 @@
         }
         pill.hidden = false;
         pill.className = 'track-pill estado-' + activo.estado;
-        pill.innerHTML = `<img src="img/Logos/LogoKikisCoche.png" alt=""><span><small>Pedido #${activo.folio}</small><b>${e.txt}${extra}</b></span>`;
+        pill.innerHTML = `<img src="img/Logos/LogoKikisCoche.png" alt=""><span><small>Pedido #${esc(activo.folio)}</small><b>${e.txt}${extra}</b></span>`;
     }
 
     function actualizarFab() {
@@ -916,8 +921,8 @@
         misPedidos().forEach(p => {
             const antes = estadosVistos[p.id];
             if (antes && antes !== p.estado) {
-                const e = ESTADOS[p.estado];
-                let msg = `Pedido #${p.folio}: ${e.txt}`;
+                const e = Object.hasOwn(ESTADOS, p.estado) ? ESTADOS[p.estado] : { icono: "?", txt: "Estado desconocido" };
+                let msg = `Pedido #${esc(p.folio)}: ${e.txt}`;
                 if (p.estado === 'aceptada' && p.eta) msg += ` · listo en ~${p.eta.minutos} min`;
                 toast(msg, p.estado === 'rechazada' ? 'err' : 'ok');
                 if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
@@ -1108,13 +1113,13 @@
             actualizarPill();
             if (!$('#drawer').hidden && vista === 'pedidos') {
                 misPedidos().forEach(p => {
-                    const tr = document.querySelector(`[data-tracker="${p.id}"]`);
+                    const tr = document.querySelector(`[data-tracker="${CSS.escape(String(p.id))}"]`);
                     if (tr) {
                         const pr = progreso(p);
                         tr.querySelector('.road-fill').style.width = pr + '%';
                         tr.querySelector('.road-car').style.left = pr + '%';
                     }
-                    const eta = document.querySelector(`[data-eta="${p.id}"]`);
+                    const eta = document.querySelector(`[data-eta="${CSS.escape(String(p.id))}"]`);
                     if (eta) eta.innerHTML = textoEta(p);
                 });
             }

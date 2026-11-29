@@ -15,7 +15,7 @@ window.KIKIS_CONFIG = {
     /* MODO PRUEBA: si es true se pueden hacer pedidos aunque el local
        esté fuera de horario (útil para probar con Live Server de noche).
        Ponlo en false cuando lo publiques. */
-    modoPrueba: true,
+    modoPrueba: false,
 
     /* Horario por día (0 = domingo ... 6 = sábado). null = cerrado.
        Horas en formato 24 h. Coincide con la tabla de la página. */
@@ -65,9 +65,5 @@ window.KIKIS_CONFIG = {
             ancho: 80                  // 58 u 80 mm
         },
         sonido: true
-    },
-
-    /* PIN del panel del local, guardado como hash SHA-256 de "kikis:" + PIN.
-       PIN inicial: 2008  → cámbialo desde Ajustes del panel. */
-    pinHash: 'b3361713a366dcd2b3a7e87fb50ce6b22698cc43eec7a14c96a5bb0abf01a69b'
+    }
 };

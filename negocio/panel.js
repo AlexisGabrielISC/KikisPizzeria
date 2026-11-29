@@ -29,19 +29,26 @@
        ACCESO CON PIN
        ===================================================== */
 
-    function pinHash() { return S.leer(S.K.PIN, null) || CFG.pinHash; }
+    function pinHash() { return S.leer(S.K.PIN, null); }
 
     function sesionValida() {
         try {
             const s = JSON.parse(sessionStorage.getItem(SESION) || 'null');
-            return s && s.exp > Date.now() && s.h === pinHash().slice(0, 16);
+            return Boolean(pinHash() && s && s.exp > Date.now() && s.h === pinHash().slice(0, 16));
         } catch (e) { return false; }
     }
 
     function iniciarGate() {
+        if (!S.demoLocal()) {
+            $('#gateForm').querySelectorAll('input, button').forEach(el => el.disabled = true);
+            $('#gateMsg').textContent = 'Panel de demostración deshabilitado fuera de localhost. Se requiere autenticación en servidor.';
+            $('#gateForm').addEventListener('submit', e => e.preventDefault());
+            return;
+        }
         if (sesionValida()) { entrar(); return; }
         const input = $('#pinInput');
         const msg = $('#gateMsg');
+        if (!pinHash()) msg.textContent = 'Primer uso local: crea un PIN de 6 a 8 dígitos para la demostración. No uses una contraseña real.';
         $('#pinPad').addEventListener('click', e => {
             const b = e.target.closest('button');
             if (!b || b.type === 'submit') return;
@@ -51,6 +58,10 @@
         });
         $('#gateForm').addEventListener('submit', e => {
             e.preventDefault();
+            if (!pinHash()) {
+                if (!/^\d{6,8}$/.test(input.value)) { msg.textContent = 'Elige un PIN de 6 a 8 dígitos.'; return; }
+                if (!S.escribir(S.K.PIN, S.sha256('kikis:' + input.value))) { msg.textContent = 'No se pudo guardar el PIN de demostración.'; return; }
+            }
             const bloqueo = Number(sessionStorage.getItem('kikis.bloqueoPin') || 0);
             if (bloqueo > Date.now()) {
                 msg.textContent = `Demasiados intentos. Espera ${Math.ceil((bloqueo - Date.now()) / 1000)} s.`;
@@ -124,7 +135,7 @@
     function hace(ts) {
         const m = minutosDesde(ts);
         if (m < 1) return 'ahora';
-        if (m < 60) return `hace ${m} min`;
+        if (m < 60) return `hace ${esc(m)} min`;
         return `hace ${Math.floor(m / 60)} h ${m % 60} min`;
     }
 
@@ -140,7 +151,7 @@
 
     function mapsUrl(d) {
         if (!d) return '';
-        if (d.lat) return `https://www.google.com/maps?q=${d.lat},${d.lng}`;
+        if (d.lat != null && d.lng != null && Number.isFinite(Number(d.lat)) && Number.isFinite(Number(d.lng))) return `https://www.google.com/maps?q=${Number(d.lat)},${Number(d.lng)}`;
         return 'https://www.google.com/maps/search/' + encodeURIComponent(`${d.calle}, ${d.colonia}, Moroleón, Guanajuato`);
     }
 
@@ -164,7 +175,7 @@
 
     function htmlItems(p) {
         return `<ul class="items">${p.items.map(i => `
-            <li><span class="qty">${i.cantidad}×</span><div><b>${esc(i.nombre)}</b>${(i.resumen || []).length ? `<small>${i.resumen.map(r => {
+            <li><span class="qty">${esc(i.cantidad)}×</span><div><b>${esc(i.nombre)}</b>${(i.resumen || []).length ? `<small>${i.resumen.map(r => {
                 const cls = r.startsWith('Sin:') ? 'mod-sin' : r.startsWith('Extra:') || r.startsWith('Con:') ? 'mod-extra' : r.startsWith('Nota:') ? 'mod-nota' : '';
                 return `<span class="${cls}">${esc(r)}</span>`;
             }).join('')}</small>` : ''}</div><span class="li-price">${money(i.unit * i.cantidad)}</span></li>`).join('')}</ul>`;
@@ -190,11 +201,11 @@
         const dom = p.entrega.tipo === 'domicilio';
         const cab = `
             <header class="oc-head">
-                <span class="oc-folio">#${p.folio}</span>
+                <span class="oc-folio">#${esc(p.folio)}</span>
                 <span class="oc-tipo ${dom ? 'is-dom' : 'is-rec'}">${dom ? '🛵 Domicilio' : '🏪 Recoger'}</span>
-                <span class="oc-time" data-desde="${p.creado}">${hace(p.creado)}</span>
+                <span class="oc-time" data-desde="${esc(p.creado)}">${hace(p.creado)}</span>
             </header>
-            <div class="oc-cliente"><b>${esc(p.cliente.nombre)}</b><a href="tel:${esc(p.cliente.telefono)}">📞 ${telFmt(p.cliente.telefono)}</a></div>`;
+            <div class="oc-cliente"><b>${esc(p.cliente.nombre)}</b><a href="tel:${esc(p.cliente.telefono)}">📞 ${esc(telFmt(p.cliente.telefono))}</a></div>`;
         const cuerpo = `${htmlItems(p)}${p.notas ? `<p class="oc-notas">💬 ${esc(p.notas)}</p>` : ''}${htmlEntrega(p)}${htmlPago(p)}`;
         let acciones = '';
 
@@ -203,10 +214,10 @@
             const presets = aj.presets.slice(0, 6);
             acciones = `
                 <div class="oc-accept">
-                    <button type="button" class="act act-main" data-act="aceptar" data-min="${sg.min}" title="Enter">
-                        ✓ Aceptar · ${sg.min} min <small>sugerido (prep ${sg.prep} + cola ${sg.espera})</small>
+                    <button type="button" class="act act-main" data-act="aceptar" data-min="${esc(sg.min)}" title="Enter">
+                        ✓ Aceptar · ${esc(sg.min)} min <small>sugerido (prep ${sg.prep} + cola ${sg.espera})</small>
                     </button>
-                    <div class="presets">${presets.map((m, i) => `<button type="button" class="preset ${m === sg.min ? 'is-sug' : ''}" data-act="aceptar" data-min="${m}" title="Tecla ${i + 1}"><kbd>${i + 1}</kbd>${m}′</button>`).join('')}</div>
+                    <div class="presets">${presets.map((m, i) => `<button type="button" class="preset ${m === sg.min ? 'is-sug' : ''}" data-act="aceptar" data-min="${esc(m)}" title="Tecla ${i + 1}"><kbd>${i + 1}</kbd>${esc(m)}′</button>`).join('')}</div>
                     <button type="button" class="act act-reject" data-act="rechazar" title="X">✕ Rechazar <kbd>X</kbd></button>
                 </div>`;
         } else if (p.estado === 'aceptada' || p.estado === 'preparando') {
@@ -214,9 +225,9 @@
             const total = p.eta ? p.eta.minutos : 15;
             const pct = p.eta ? Math.min(100, Math.max(0, 100 - (r / total) * 100)) : 0;
             acciones = `
-                <div class="oc-timer ${r < 0 ? 'is-late' : r <= 3 ? 'is-soon' : ''}" data-eta="${p.eta ? p.eta.listo : ''}" data-total="${total}">
+                <div class="oc-timer ${r < 0 ? 'is-late' : r <= 3 ? 'is-soon' : ''}" data-eta="${esc(p.eta ? p.eta.listo : '')}" data-total="${esc(total)}">
                     <div class="tm-num"><b>${r < 0 ? '+' + Math.abs(r) : r}</b><small>${r < 0 ? 'min tarde' : 'min restantes'}</small></div>
-                    <div class="tm-bar"><span style="width:${pct}%"></span></div>
+                    <div class="tm-bar"><span style="width:${esc(pct)}%"></span></div>
                     <div class="tm-adj">
                         <button type="button" class="mini-btn" data-act="menos" title="−">−5</button>
                         <span>listo ${p.eta ? S.hora(p.eta.listo) : ''}</span>
@@ -232,14 +243,14 @@
         } else if (p.estado === 'terminada') {
             const tt = tsEstado(p, 'terminada');
             acciones = `
-                <p class="oc-ready">${dom ? `🛵 Sale a domicilio · reparto ~${aj.tiempoReparto} min` : '🏪 Esperando al cliente en mostrador'} · listo ${tt ? S.hora(tt) : ''}</p>
+                <p class="oc-ready">${dom ? `🛵 Sale a domicilio · reparto ~${esc(aj.tiempoReparto)} min` : '🏪 Esperando al cliente en mostrador'} · listo ${tt ? S.hora(tt) : ''}</p>
                 <div class="oc-actions">
                     <button type="button" class="act act-ghost" data-act="ticket">🖨️ Ticket <kbd>I</kbd></button>
                     <button type="button" class="act act-main" data-act="entregar">✓ Entregado <kbd>E</kbd></button>
                 </div>`;
         }
 
-        return `<article class="oc estado-${p.estado} ${p.id === selId ? 'is-sel' : ''} ${p.estado === 'pendiente' && minutosDesde(p.creado) >= 3 ? 'is-waiting' : ''}" data-id="${p.id}" tabindex="-1">
+        return `<article class="oc estado-${esc(p.estado)} ${p.id === selId ? 'is-sel' : ''} ${p.estado === 'pendiente' && minutosDesde(p.creado) >= 3 ? 'is-waiting' : ''}" data-id="${esc(p.id)}" tabindex="-1">
             ${cab}${cuerpo}${acciones}</article>`;
     }
 
@@ -309,7 +320,7 @@
             x.eta = { minutos: min, aceptado: ahora, listo: ahora + min * 60000 };
             return x;
         });
-        if (p && p.estado === 'aceptada') toast(`#${p.folio} aceptado · ${min} min`, 'ok');
+        if (p && p.estado === 'aceptada') toast(`#${esc(p.folio)} aceptado · ${min} min`, 'ok');
         else toast('Ese pedido ya no está pendiente (¿lo canceló el cliente?)', 'err');
         siguienteSeleccion(id);
         renderCola();
@@ -317,7 +328,7 @@
 
     function rechazar(id, motivo) {
         const p = S.actualizarPedido(id, x => { if (x.estado === 'pendiente') { x.estado = 'rechazada'; x.motivoRechazo = motivo; } return x; });
-        if (p) toast(`#${p.folio} rechazado`, 'err');
+        if (p) toast(`#${esc(p.folio)} rechazado`, 'err');
         siguienteSeleccion(id);
         cerrarDlg();
         renderCola();
@@ -325,7 +336,7 @@
 
     function preparar(id) {
         const p = S.actualizarPedido(id, x => { if (x.estado === 'aceptada') x.estado = 'preparando'; return x; });
-        if (p) toast(`#${p.folio} en preparación`, 'ok');
+        if (p) toast(`#${esc(p.folio)} en preparación`, 'ok');
         renderCola();
     }
 
@@ -336,7 +347,7 @@
             x.eta.listo += delta * 60000;
             return x;
         });
-        if (p && p.eta) toast(`#${p.folio}: listo a las ${S.hora(p.eta.listo)}`);
+        if (p && p.eta) toast(`#${esc(p.folio)}: listo a las ${S.hora(p.eta.listo)}`);
         renderCola();
     }
 
@@ -352,7 +363,7 @@
         if (!p) return;
         const texto = T.generarTexto(p, aj.ticket.ancho);
         guardarTicket(p, texto);
-        toast(`#${p.folio} terminado · ticket generado`, 'ok');
+        toast(`#${esc(p.folio)} terminado · ticket generado`, 'ok');
         renderCola();
         await salidaTicket(p, texto);
     }
@@ -363,7 +374,7 @@
         S.escribir(S.K.TICKETS, tickets);
     }
 
-    function nombreTxt(p) { return `ticket-${p.fecha}-${p.folio}.txt`; }
+    function nombreTxt(p) { return `ticket-${p.fecha}-${esc(p.folio)}.txt`; }
 
     async function salidaTicket(p, texto, forzarImprimir = false) {
         const modo = forzarImprimir ? 'imprimir' : aj.ticket.modo;
@@ -378,7 +389,7 @@
         const texto = t ? t.texto : T.generarTexto(p, aj.ticket.ancho);
         if (!t) guardarTicket(p, texto);
         abrirDlg(`
-            <h3>Ticket #${p.folio}</h3>
+            <h3>Ticket #${esc(p.folio)}</h3>
             <pre class="ticket-prev">${esc(texto)}</pre>
             <div class="dlg-actions">
                 <button type="button" class="act act-ghost" data-dl="txt">⬇️ Guardar .txt</button>
@@ -395,7 +406,7 @@
 
     function entregar(id) {
         const p = S.actualizarPedido(id, x => { if (x.estado === 'terminada') x.estado = 'entregada'; return x; });
-        if (p) toast(`#${p.folio} entregado ✔`, 'ok');
+        if (p) toast(`#${esc(p.folio)} entregado ✔`, 'ok');
         siguienteSeleccion(id);
         renderCola();
     }
@@ -404,7 +415,7 @@
         const p = S.pedido(id);
         if (!p || p.estado !== 'pendiente') return;
         abrirDlg(`
-            <h3>Rechazar pedido #${p.folio}</h3>
+            <h3>Rechazar pedido #${esc(p.folio)}</h3>
             <p class="muted">El cliente verá el motivo en su seguimiento.</p>
             <div class="motivos">${MOTIVOS.map((m, i) => `<button type="button" class="act act-ghost" data-motivo="${esc(m)}"><kbd>${i + 1}</kbd> ${esc(m)}</button>`).join('')}</div>
             <form class="motivo-otro"><input class="inp" name="otro" maxlength="120" placeholder="Otro motivo…"><button class="act act-reject" type="submit">Rechazar</button></form>`,
@@ -492,11 +503,11 @@
                     ${d.todos.length ? `<div class="tbl-wrap"><table class="tbl">
                         <thead><tr><th>Folio</th><th>Hora</th><th>Cliente</th><th>Tipo</th><th>Estado</th><th class="num">Total</th><th></th></tr></thead>
                         <tbody>${d.todos.slice().reverse().map(p => `
-                            <tr class="row-${p.estado}">
-                                <td><b>#${p.folio}</b></td><td>${S.hora(p.creado)}</td><td>${esc(p.cliente.nombre)}</td>
+                            <tr class="row-${esc(p.estado)}">
+                                <td><b>#${esc(p.folio)}</b></td><td>${S.hora(p.creado)}</td><td>${esc(p.cliente.nombre)}</td>
                                 <td>${p.entrega.tipo === 'domicilio' ? '🛵' : '🏪'}</td><td>${ESTADO_TXT[p.estado]}</td>
                                 <td class="num">${money(p.total)}</td>
-                                <td>${['terminada', 'entregada'].includes(p.estado) ? `<button type="button" class="mini-btn" data-ticket="${p.id}">🧾</button>` : ''}</td>
+                                <td>${['terminada', 'entregada'].includes(p.estado) ? `<button type="button" class="mini-btn" data-ticket="${esc(p.id)}">🧾</button>` : ''}</td>
                             </tr>`).join('')}</tbody></table></div>` : '<p class="muted">Sin pedidos este día.</p>'}
                 </section>
 
@@ -504,7 +515,7 @@
                     <h3>Productos vendidos <small>(base para inventario)</small></h3>
                     ${d.productos.length ? `<table class="tbl">
                         <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Importe</th></tr></thead>
-                        <tbody>${d.productos.map(x => `<tr><td>${esc(x.nombre)}</td><td class="num"><b>${x.cantidad}</b></td><td class="num">${money(x.importe)}</td></tr>`).join('')}</tbody>
+                        <tbody>${d.productos.map(x => `<tr><td>${esc(x.nombre)}</td><td class="num"><b>${esc(x.cantidad)}</b></td><td class="num">${money(x.importe)}</td></tr>`).join('')}</tbody>
                     </table>` : '<p class="muted">Aún no hay ventas terminadas.</p>'}
                 </section>
 
@@ -520,7 +531,7 @@
                     </form>
                     ${d.gastos.length ? `<table class="tbl">
                         <tbody>${d.gastos.map(g => `<tr><td>${esc(g.concepto)}<small class="muted"> · ${esc(g.categoria)}</small></td><td class="num">${money(g.monto)}</td>
-                            <td><button type="button" class="mini-btn" data-borrar-gasto="${g.id}" title="Borrar">✕</button></td></tr>`).join('')}</tbody>
+                            <td><button type="button" class="mini-btn" data-borrar-gasto="${esc(g.id)}" title="Borrar">✕</button></td></tr>`).join('')}</tbody>
                     </table>` : '<p class="muted">Sin gastos capturados.</p>'}
                 </section>
             </div>
@@ -530,8 +541,9 @@
 
     function csv(filas) {
         return '﻿' + filas.map(f => f.map(v => {
-            const s = String(v ?? '');
-            return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+            const raw = String(v ?? '');
+            const s = /^[\s\u0000-\u001f]*[=+@-]|^[\t\r\n]/.test(raw) ? "'" + raw : raw;
+            return /[",\r\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
         }).join(',')).join('\n');
     }
 
@@ -543,7 +555,7 @@
                 ['fecha', 'folio', 'hora', 'estado', 'tipo', 'cliente', 'telefono', 'direccion', 'productos', 'piezas', 'subtotal', 'envio', 'total', 'paga_con', 'cambio', 'minutos_prometidos'],
                 ...d.todos.map(p => [p.fecha, p.folio, S.hora(p.creado), p.estado, p.entrega.tipo, p.cliente.nombre, p.cliente.telefono,
                     p.entrega.direccion ? `${p.entrega.direccion.calle}, ${p.entrega.direccion.colonia}` : '',
-                    p.items.map(i => `${i.cantidad}x ${i.nombre}${i.resumen.length ? ' (' + i.resumen.join('; ') + ')' : ''}`).join(' | '),
+                    p.items.map(i => `${esc(i.cantidad)}x ${i.nombre}${i.resumen.length ? ' (' + i.resumen.join('; ') + ')' : ''}`).join(' | '),
                     piezas(p), p.subtotal, p.envio, p.total, p.pago.pagaCon, p.pago.cambio, p.eta ? p.eta.minutos : ''])
             ]), `ventas-${f}.csv`);
         } else if (tipo === 'productos') {
@@ -604,7 +616,7 @@
                     <label>Tiempos rápidos (6, en min) <input class="inp" name="presets" value="${a.presets.join(', ')}"></label>
                     <label>Min. por pieza adicional <input class="inp" type="number" name="minutosPorPiezaExtra" min="0" max="15" value="${a.minutosPorPiezaExtra}"></label>
                     <label>Reparto a domicilio (min) <input class="inp" type="number" name="tiempoReparto" min="0" max="90" value="${a.tiempoReparto}"></label>
-                    <div class="aj-cats">${cats.map(c => `<label>${c.icono} ${c.nombre}<input class="inp" type="number" min="1" max="90" name="cat_${c.id}" value="${a.tiemposCategoria[c.id] || 10}"></label>`).join('')}</div>
+                    <div class="aj-cats">${cats.map(c => `<label>${c.icono} ${c.nombre}<input class="inp" type="number" min="1" max="90" name="cat_${c.id}" value="${esc(a.tiemposCategoria[c.id] || 10)}"></label>`).join('')}</div>
                     <p class="muted">Sugerido = tiempo base de la categoría más lenta + piezas extra + (carga en cocina ÷ órdenes en paralelo), redondeado a 5 min.</p>
                 </fieldset>
                 <fieldset>
@@ -628,7 +640,7 @@
                 </fieldset>
                 <fieldset>
                     <legend>Seguridad</legend>
-                    <label>Nuevo PIN (4 a 8 dígitos) <input class="inp" name="pin1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+                    <label>Nuevo PIN (6 a 8 dígitos) <input class="inp" name="pin1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
                     <label>Repite el PIN <input class="inp" name="pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
                 </fieldset>
                 <fieldset>
@@ -648,7 +660,8 @@
             });
             $('#pedidoPrueba', box).addEventListener('click', () => {
                 const p = S.crearPedido(pedidoDemo());
-                toast(`Pedido de prueba #${p.folio} creado`, 'ok');
+                if (!p) { toast('No se pudo crear el pedido de prueba. Revisa el horario, la pausa y el almacenamiento.', 'err'); return; }
+                toast(`Pedido de prueba #${esc(p.folio)} creado`, 'ok');
                 cerrarDlg();
                 alCambiarDatos();
             });
@@ -657,8 +670,8 @@
                 const f = e.target;
                 const presets = f.presets.value.split(/[,\s]+/).map(Number).filter(n => n > 0).slice(0, 6);
                 if (f.pin1.value || f.pin2.value) {
-                    if (!/^\d{4,8}$/.test(f.pin1.value) || f.pin1.value !== f.pin2.value) { toast('El PIN debe tener 4–8 dígitos y coincidir', 'err'); return; }
-                    S.escribir(S.K.PIN, S.sha256('kikis:' + f.pin1.value));
+                    if (!/^\d{6,8}$/.test(f.pin1.value) || f.pin1.value !== f.pin2.value) { toast('El PIN debe tener 6–8 dígitos y coincidir', 'err'); return; }
+                    if (!S.escribir(S.K.PIN, S.sha256('kikis:' + f.pin1.value))) { toast('No se pudo guardar el PIN', 'err'); return; }
                     sessionStorage.setItem(SESION, JSON.stringify({ exp: Date.now() + 12 * 3600e3, h: pinHash().slice(0, 16) }));
                     toast('PIN actualizado', 'ok');
                 }
@@ -773,10 +786,10 @@
         todos.forEach(p => {
             if (!conocidos.has(p.id)) {
                 conocidos.add(p.id);
-                if (p.estado === 'pendiente') { nuevos++; toast(`🔔 Nuevo pedido #${p.folio} · ${p.cliente.nombre} · ${money(p.total)}`, 'new'); }
+                if (p.estado === 'pendiente') { nuevos++; toast(`🔔 Nuevo pedido #${esc(p.folio)} · ${p.cliente.nombre} · ${money(p.total)}`, 'new'); }
             }
             if (estadosPrev[p.id] && estadosPrev[p.id] !== p.estado && p.estado === 'cancelada') {
-                toast(`El cliente canceló el pedido #${p.folio}`, 'err');
+                toast(`El cliente canceló el pedido #${esc(p.folio)}`, 'err');
                 sonido('cancel');
             }
             estadosPrev[p.id] = p.estado;
@@ -808,7 +821,7 @@
     function seleccionar(id, scroll = true) {
         selId = id;
         $$('.oc').forEach(el => el.classList.toggle('is-sel', el.dataset.id === id));
-        const el = id && document.querySelector(`.oc[data-id="${id}"]`);
+        const el = id && document.querySelector(`.oc[data-id="${CSS.escape(String(id))}"]`);
         if (el && scroll) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
